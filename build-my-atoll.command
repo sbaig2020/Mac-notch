@@ -36,6 +36,8 @@ for key in enableClipboardManager dynamicShelf expandedDragDetection; do
 done
 defaults write "$ID" quickShareProvider -string "AirDrop"
 defaults write "$ID" clipboardHistorySize -int 50
+# Color picker hotkey off by default (Cmd+Shift+P clashes with VS Code); set one in Settings > Shortcuts.
+defaults delete "$ID" KeyboardShortcuts_colorPickerPanel 2>/dev/null
 
 open /Applications/Atoll.app
 echo "Done. Atoll is installed and running."
