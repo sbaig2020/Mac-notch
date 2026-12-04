@@ -22,14 +22,14 @@ A customised build of [Atoll](https://github.com/Atoll-Labs/Atoll), the open-sou
 
 ## Verification status
 
-Checked by hand on a MacBook with a notch, macOS in Light mode:
+Checked by hand on a MacBook with a notch, in both Light and Dark mode (Dark mode confirmed working by the maintainer):
 
 - Clipboard on Home, click-to-copy, search filter, "No matches", Esc-clear, notch closing afterwards.
 - Stats numbers compared with system values (RAM and SSD match; CPU and GPU are momentary samples).
-- Home, Shelf and Timer tabs in Light mode.
+- Home, Shelf and Timer tabs in Light mode, plus Dark mode.
 - 6 open/close cycles from hover, no stuck states.
 
-**Not verified yet:** Dark mode, dragging a file onto the AirDrop tile, filling the history to 50, the final shadow and size on screen, and every tab other than Home, Shelf and Timer. Treat those as untested.
+**Not verified yet:** dragging a file onto the AirDrop tile, filling the history to 50, and every tab other than Home, Shelf and Timer. Treat those as untested.
 
 ## Build and install
 
