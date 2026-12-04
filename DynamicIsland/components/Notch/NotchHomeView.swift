@@ -25,6 +25,7 @@ import Defaults
 import SwiftUI
 import AppKit
 import AVFoundation
+import IOKit
 
 private final class DynamicIslandArtworkLoopController {
     let player: AVQueuePlayer
@@ -326,7 +327,7 @@ struct MusicControlsView: View {
                 isExplicit: musicManager.isCurrentTrackExplicit,
                 font: .headline,
                 nsFont: .headline,
-                textColor: .white,
+                textColor: NotchTheme.primary,
                 frameWidth: width,
                 badgeHeight: 14
             )
@@ -358,7 +359,7 @@ struct MusicControlsView: View {
                         lyricsBinding,
                         font: .system(size: 12, weight: .regular),
                         nsFont: .headline,
-                        textColor: .white.opacity(0.7),
+                        textColor: NotchTheme.primary.opacity(0.7),
                         minDuration: 0.35,
                         frameWidth: width
                     )
@@ -461,7 +462,7 @@ struct MusicControlsView: View {
                     }
                 ),
                 range: 0...1,
-                color: .white,
+                color: NotchTheme.primary,
                 dragging: $hudDragging,
                 lastDragged: $hudLastDragged,
                 onValueChange: { newValue in
@@ -541,7 +542,7 @@ struct MusicControlsView: View {
     private var repeatIconColor: Color {
         switch musicManager.repeatMode {
         case .off:
-            return .white
+            return NotchTheme.primary
         case .all, .one:
             return brandAccentColor
         }
@@ -612,7 +613,7 @@ struct MusicControlsView: View {
         case .shuffle:
             HoverButton(
                 icon: "shuffle",
-                iconColor: musicManager.isShuffled ? brandAccentColor : .white,
+                iconColor: musicManager.isShuffled ? brandAccentColor : NotchTheme.primary,
                 scale: .medium
             ) {
                 MusicManager.shared.toggleShuffle()
@@ -632,7 +633,7 @@ struct MusicControlsView: View {
         case .lyrics:
             HoverButton(
                 icon: enableLyrics ? "quote.bubble.fill" : "quote.bubble",
-                iconColor: enableLyrics ? brandAccentColor : .white,
+                iconColor: enableLyrics ? brandAccentColor : NotchTheme.primary,
                 scale: .medium
             ) {
                 enableLyrics.toggle()
@@ -738,6 +739,15 @@ struct NotchHomeView: View {
                         vm.isHoveringCalendar = isHovering
                     }
                     .environmentObject(vm)
+                } else if Defaults[.enableClipboardManager] {
+                    // Calendar is off: show recent clipboard items in its place.
+                    HomeClipboardView()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .onHover { isHovering in
+                            // Same flag the calendar uses, so scrolling the list doesn't close the notch.
+                            vm.isHoveringCalendar = isHovering
+                        }
+                        .onDisappear { vm.isHoveringCalendar = false }
                 }
                 
                 if Defaults[.showMirror],
@@ -759,6 +769,254 @@ struct NotchHomeView: View {
 
     private var minimalisticOverridePayload: ExtensionNotchExperiencePayload? {
         extensionNotchExperienceManager.minimalisticReplacementPayload()
+    }
+}
+
+// MARK: - Home clipboard (local customisation)
+
+private struct HomeClipboardView: View {
+    @EnvironmentObject var vm: DynamicIslandViewModel
+    @ObservedObject private var clipboard = ClipboardManager.shared
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
+    @State private var closeToken = UUID()
+    @State private var hoveredID: UUID?
+
+    private var items: [ClipboardItem] {
+        let all = clipboard.pinnedItems + clipboard.regularHistory
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard !needle.isEmpty else { return all }
+        return all.filter { item in
+            item.preview.localizedCaseInsensitiveContains(needle)
+                || (item.stringData?.localizedCaseInsensitiveContains(needle) ?? false)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            searchBar
+            list
+                .frame(maxHeight: .infinity)
+            HomeSystemStatsView()
+        }
+        .frame(maxHeight: .infinity)
+        .onAppear {
+            if !clipboard.isMonitoring { clipboard.startMonitoring() }
+        }
+        // Keep the notch open while the user is typing.
+        .onChange(of: searchFocused) { _, focused in
+            vm.setAutoCloseSuppression(focused, token: closeToken)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+            searchFocused = false
+        }
+        .onDisappear {
+            vm.setAutoCloseSuppression(false, token: closeToken)
+        }
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.gray)
+            TextField("Search clipboard", text: $query)
+                .textFieldStyle(.plain)
+                .foregroundColor(NotchTheme.primary)
+                .focused($searchFocused)
+                .onExitCommand {
+                    query = ""
+                    searchFocused = false
+                }
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.gray)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .font(.system(size: 12))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(NotchTheme.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        let visible = items
+        if visible.isEmpty {
+            Text(query.isEmpty ? "Nothing copied yet" : "No matches")
+                .font(.system(size: 12))
+                .foregroundColor(.gray)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 4) {
+                    ForEach(visible) { item in
+                        Button {
+                            clipboard.copyToClipboard(item)
+                            searchFocused = false
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: item.type.icon)
+                                    .frame(width: 16)
+                                Text(item.preview)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .font(.system(size: 12))
+                            .foregroundColor(NotchTheme.primary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(
+                                NotchTheme.primary.opacity(hoveredID == item.id ? 0.10 : 0),
+                                in: RoundedRectangle(cornerRadius: 6)
+                            )
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("Click to copy")
+                        .onHover { inside in
+                            if inside {
+                                hoveredID = item.id
+                            } else if hoveredID == item.id {
+                                hoveredID = nil
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// CPU, RAM, GPU and SSD usage. Samples only while this view is on screen.
+private struct HomeSystemStatsView: View {
+    @State private var sample = HomeSystemSample()
+
+    var body: some View {
+        HStack(spacing: 0) {
+            stat("CPU", sample.cpu)
+            stat("RAM", sample.ram)
+            stat("GPU", sample.gpu)
+            stat("SSD", sample.ssd)
+        }
+        .task {
+            var sampler = HomeSystemSampler()
+            _ = sampler.read() // baseline for the CPU delta
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            while !Task.isCancelled {
+                sample = sampler.read()
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
+        }
+    }
+
+    private func stat(_ name: String, _ value: Double?) -> some View {
+        let percent = min(max(value ?? 0, 0), 100)
+        let high = percent >= 85
+        return VStack(spacing: 2) {
+            HStack(spacing: 3) {
+                Text(name)
+                    .foregroundColor(.gray)
+                Text(value.map { "\(Int($0.rounded()))%" } ?? "--")
+                    .foregroundColor(high ? .orange : NotchTheme.primary)
+            }
+            .font(.system(size: 10, weight: .medium).monospacedDigit())
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(NotchTheme.primary.opacity(0.15))
+                    Capsule()
+                        .fill(high ? Color.orange : NotchTheme.primary)
+                        .frame(width: geometry.size.width * percent / 100)
+                }
+            }
+            .frame(height: 3)
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct HomeSystemSample {
+    var cpu: Double?
+    var ram: Double?
+    var gpu: Double?
+    var ssd: Double?
+}
+
+private struct HomeSystemSampler {
+    private let host = mach_host_self()
+    private var previousBusy: UInt64 = 0
+    private var previousTotal: UInt64 = 0
+
+    mutating func read() -> HomeSystemSample {
+        HomeSystemSample(cpu: cpu(), ram: ram(), gpu: gpu(), ssd: ssd())
+    }
+
+    private mutating func cpu() -> Double? {
+        var info = host_cpu_load_info()
+        var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                host_statistics(host, HOST_CPU_LOAD_INFO, $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        let (user, system, idle, nice) = info.cpu_ticks
+        let busy = UInt64(user) + UInt64(system) + UInt64(nice)
+        let total = busy + UInt64(idle)
+        defer {
+            previousBusy = busy
+            previousTotal = total
+        }
+        guard previousTotal > 0, total > previousTotal, busy >= previousBusy else { return nil }
+        return Double(busy - previousBusy) / Double(total - previousTotal) * 100
+    }
+
+    private func ram() -> Double? {
+        var info = vm_statistics64()
+        var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                host_statistics64(host, HOST_VM_INFO64, $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        let appPages = max(Int64(info.internal_page_count) - Int64(info.purgeable_count), 0)
+        let pages = appPages + Int64(info.wire_count) + Int64(info.compressor_page_count)
+        let used = Double(pages) * Double(sysconf(_SC_PAGESIZE))
+        return used / Double(ProcessInfo.processInfo.physicalMemory) * 100
+    }
+
+    private func gpu() -> Double? {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS else {
+            return nil
+        }
+        defer { IOObjectRelease(iterator) }
+        var highest: Double?
+        var entry = IOIteratorNext(iterator)
+        while entry != 0 {
+            if let stats = IORegistryEntryCreateCFProperty(entry, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0)?
+                .takeRetainedValue() as? [String: Any],
+               let usage = stats["Device Utilization %"] as? NSNumber {
+                highest = max(highest ?? 0, usage.doubleValue)
+            }
+            IOObjectRelease(entry)
+            entry = IOIteratorNext(iterator)
+        }
+        return highest
+    }
+
+    private func ssd() -> Double? {
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+        guard let values = try? url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]),
+              let total = values.volumeTotalCapacity, total > 0,
+              let free = values.volumeAvailableCapacityForImportantUsage else { return nil }
+        return (1 - Double(free) / Double(total)) * 100
     }
 }
 
@@ -911,7 +1169,7 @@ struct MusicSliderView: View {
         case .accent:
             return .accentColor
         case .white:
-            return .white
+            return NotchTheme.primary
         }
     }
 
@@ -958,7 +1216,7 @@ struct MusicSliderView: View {
 struct CustomSlider: View {
     @Binding var value: Double
     var range: ClosedRange<Double>
-    var color: Color = .white
+    var color: Color = NotchTheme.primary
     @Binding var dragging: Bool
     @Binding var lastDragged: Date
     var onValueChange: ((Double) -> Void)?
@@ -1042,7 +1300,7 @@ private struct MediaOutputPickerButton: View {
     @EnvironmentObject private var vm: DynamicIslandViewModel
 
     var body: some View {
-        HoverButton(icon: buttonIcon, iconColor: .white, scale: .medium) {
+        HoverButton(icon: buttonIcon, iconColor: NotchTheme.primary, scale: .medium) {
             isPopoverPresented.toggle()
             if isPopoverPresented {
                 routeManager.refreshDevices()
@@ -1098,7 +1356,7 @@ private struct AirPlayPickerButton: View {
     }
 
     var body: some View {
-        HoverButton(icon: "airplayaudio", iconColor: .white, scale: .medium) {
+        HoverButton(icon: "airplayaudio", iconColor: NotchTheme.primary, scale: .medium) {
             isPopoverPresented.toggle()
             if isPopoverPresented {
                 Task { await airPlayManager.refreshDevices() }

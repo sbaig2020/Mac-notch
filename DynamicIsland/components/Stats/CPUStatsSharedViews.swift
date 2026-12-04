@@ -56,7 +56,7 @@ struct StatsCard<Content: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .stroke(Color.white.opacity(0.05), lineWidth: 0.5)
+                .stroke(NotchTheme.primary.opacity(0.05), lineWidth: 0.5)
         )
     }
 }
@@ -522,7 +522,7 @@ struct CPUProcessRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                        .stroke(NotchTheme.primary.opacity(0.08), lineWidth: 0.5)
                 )
             
             VStack(alignment: .leading, spacing: 2) {

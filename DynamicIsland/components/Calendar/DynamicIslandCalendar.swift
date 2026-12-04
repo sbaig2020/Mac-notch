@@ -112,7 +112,7 @@ struct WheelPicker: View {
     private func dayText(date: String, isToday: Bool, isSelected: Bool) -> some View {
         Text(date)
             .font(.caption)
-            .foregroundColor(isSelected ? .white : Color(white: 0.65))
+            .foregroundColor(isSelected ? NotchTheme.primary : Color(white: 0.65))
     }
 
     private func dateCircle(date: Date, isToday: Bool, isSelected: Bool) -> some View {
@@ -123,7 +123,7 @@ struct WheelPicker: View {
             Text(date.date)
                 .font(.body)
                 .fontWeight(.medium)
-                .foregroundColor(isSelected ? .white : Color(white: isToday ? 0.9 : 0.65))
+                .foregroundColor(isSelected ? NotchTheme.primary : Color(white: isToday ? 0.9 : 0.65))
         }
     }
 
@@ -194,7 +194,7 @@ struct CalendarView: View {
                     Text(selectedDate.formatted(.dateTime.month(.abbreviated)))
                         .font(.title3)
                         .fontWeight(.semibold)
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchTheme.primary)
                     Text(selectedDate.formatted(.dateTime.year()))
                         .font(.title3)
                         .fontWeight(.light)
@@ -205,12 +205,12 @@ struct CalendarView: View {
                     WheelPicker(selectedDate: $selectedDate, config: Config())
                     HStack(alignment: .top) {
                         LinearGradient(
-                            colors: [Color.black, .clear], startPoint: .leading, endPoint: .trailing
+                            colors: [NotchTheme.background, .clear], startPoint: .leading, endPoint: .trailing
                         )
                         .frame(width: 20)
                         Spacer()
                         LinearGradient(
-                            colors: [.clear, Color.black], startPoint: .leading, endPoint: .trailing
+                            colors: [.clear, NotchTheme.background], startPoint: .leading, endPoint: .trailing
                         )
                         .frame(width: 20)
                     }
@@ -378,7 +378,7 @@ struct StandaloneCalendarView: View {
                         Text(monthTitle)
                             .font(.title3)
                             .fontWeight(.semibold)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(NotchTheme.primary)
                         Text(yearTitle)
                             .font(.subheadline)
                             .fontWeight(.medium)
@@ -400,7 +400,7 @@ struct StandaloneCalendarView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(NotchTheme.primary)
                 }
 
                 ScrollViewReader { proxy in
@@ -430,12 +430,12 @@ struct StandaloneCalendarView: View {
                                 centerDatePicker(on: target, proxy: proxy)
                             }
 
-                            LinearGradient(colors: [Color.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom)
+                            LinearGradient(colors: [NotchTheme.background, .clear], startPoint: .top, endPoint: .bottom)
                                 .frame(height: 16)
                                 .allowsHitTesting(false)
                                 .frame(maxHeight: .infinity, alignment: .top)
 
-                            LinearGradient(colors: [.clear, Color.black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+                            LinearGradient(colors: [.clear, NotchTheme.background], startPoint: .top, endPoint: .bottom)
                                 .frame(height: 16)
                                 .allowsHitTesting(false)
                                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -505,10 +505,10 @@ struct StandaloneCalendarView: View {
     }
 
     private func dayTextColor(isCurrentMonth: Bool, isSelected: Bool, isToday: Bool) -> Color {
-        if isSelected { return .white }
+        if isSelected { return NotchTheme.primary }
         if !isCurrentMonth { return Color(white: 0.35) }
         if isToday { return Color.effectiveAccent }
-        return .white
+        return NotchTheme.primary
     }
 
     private func showPreviousMonth() {
@@ -554,7 +554,7 @@ struct EmptyEventsView: View {
                 .foregroundColor(Color(white: 0.65))
             Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
                 .font(.subheadline)
-                .foregroundColor(.white)
+                .foregroundColor(NotchTheme.primary)
             Text("Enjoy your free time!")
                 .font(.caption)
                 .foregroundColor(Color(white: 0.65))
@@ -586,12 +586,12 @@ private struct StandaloneEventCardList: View {
             }
             .clipped()
 
-            LinearGradient(colors: [Color.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [NotchTheme.background, .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 16)
                 .allowsHitTesting(false)
                 .frame(maxHeight: .infinity, alignment: .top)
 
-            LinearGradient(colors: [.clear, Color.black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [.clear, NotchTheme.background], startPoint: .top, endPoint: .bottom)
                 .frame(height: 16)
                 .allowsHitTesting(false)
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -644,7 +644,7 @@ private struct StandaloneEventCardList: View {
                 Text(event.title)
                     .font(.callout)
                     .fontWeight(.medium)
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchTheme.primary)
                     .lineLimit(showFullEventTitles ? nil : 2)
 
                 if event.isAllDay {
@@ -667,7 +667,7 @@ private struct StandaloneEventCardList: View {
         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.05))
+                .fill(NotchTheme.primary.opacity(0.05))
         )
         .opacity(isCompleted ? 0.55 : 1)
     }
@@ -682,7 +682,7 @@ private struct StandaloneEventCardList: View {
                 Text(event.title)
                     .font(.callout)
                     .fontWeight(.semibold)
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchTheme.primary)
                     .lineLimit(showFullEventTitles ? nil : 2)
 
                 if let location = event.location, !location.isEmpty {
@@ -704,11 +704,11 @@ private struct StandaloneEventCardList: View {
                     Text("All-day")
                         .font(.caption)
                         .fontWeight(.medium)
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchTheme.primary)
                 } else {
                     Text(event.start, style: .time)
                         .font(.caption)
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchTheme.primary)
                     Text(event.end, style: .time)
                         .font(.caption2)
                         .foregroundColor(Color(white: 0.65))
@@ -720,7 +720,7 @@ private struct StandaloneEventCardList: View {
         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.05))
+                .fill(NotchTheme.primary.opacity(0.05))
         )
         .opacity(event.eventStatus == .ended && Calendar.current.isDateInToday(event.start) ? 0.6 : 1)
     }
@@ -801,13 +801,13 @@ struct EventListView: View {
                 .scrollContentBackground(.hidden)
                 .background(Color.clear)
 
-                LinearGradient(colors: [Color.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [NotchTheme.background, .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 16)
                     .allowsHitTesting(false)
                     .alignmentGuide(.top) { d in d[.top] }
                     .frame(maxHeight: .infinity, alignment: .top)
 
-                LinearGradient(colors: [.clear, Color.black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [.clear, NotchTheme.background], startPoint: .top, endPoint: .bottom)
                     .frame(height: 16)
                     .allowsHitTesting(false)
                     .alignmentGuide(.bottom) { d in d[.bottom] }
@@ -850,7 +850,7 @@ struct EventListView: View {
                     HStack {
                         Text(event.title)
                             .font(.callout)
-                            .foregroundColor(.white)
+                            .foregroundColor(NotchTheme.primary)
                             .lineLimit(showFullEventTitles ? nil : 1)
                         Spacer(minLength: 0)
                         VStack(alignment: .trailing, spacing: 4) {
@@ -858,11 +858,11 @@ struct EventListView: View {
                                 Text("All-day")
                                     .font(.caption)
                                     .fontWeight(.medium)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(NotchTheme.primary)
                                     .lineLimit(1)
                             } else {
                                 Text(event.start, style: .time)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(NotchTheme.primary)
                                     .font(.caption)
                             }
                         }
@@ -888,7 +888,7 @@ struct EventListView: View {
                         Text(event.title)
                             .font(.callout)
                             .fontWeight(.medium)
-                            .foregroundColor(.white)
+                            .foregroundColor(NotchTheme.primary)
                             .lineLimit(showFullEventTitles ? nil : 2)
 
                         if let location = event.location, !location.isEmpty {
@@ -909,11 +909,11 @@ struct EventListView: View {
                             Text("All-day")
                                 .font(.caption)
                                 .fontWeight(.medium)
-                                .foregroundColor(.white)
+                                .foregroundColor(NotchTheme.primary)
                                 .lineLimit(1)
                         } else {
                             Text(event.start, style: .time)
-                                .foregroundColor(.white)
+                                .foregroundColor(NotchTheme.primary)
                             Text(event.end, style: .time)
                                 .foregroundColor(Color(white: 0.65))
                         }
@@ -1063,7 +1063,7 @@ struct ConferenceJoinButton: View {
                     .font(.caption2)
                     .fontWeight(.medium)
             }
-            .foregroundColor(isJoinable ? .white : Color(white: 0.5))
+            .foregroundColor(isJoinable ? NotchTheme.primary : Color(white: 0.5))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(isJoinable ? provider.color.opacity(0.85) : Color.gray.opacity(0.3))
@@ -1079,6 +1079,6 @@ struct ConferenceJoinButton: View {
     CalendarView()
         .frame(width: 250)
         .padding(.horizontal)
-        .background(.black)
+        .background(NotchTheme.background)
         .environmentObject(DynamicIslandViewModel.init())
 }

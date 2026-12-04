@@ -64,16 +64,16 @@ struct ClipboardTabButton: View {
                 if itemCount > 0 {
                     Text("\(itemCount)")
                         .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(isSelected ? .white : .secondary)
+                        .foregroundColor(isSelected ? NotchTheme.primary : .secondary)
                         .padding(.horizontal, 4)
                         .padding(.vertical, 1)
                         .background(
                             Capsule()
-                                .fill(isSelected ? Color.white.opacity(0.3) : Color.gray.opacity(0.2))
+                                .fill(isSelected ? NotchTheme.primary.opacity(0.3) : Color.gray.opacity(0.2))
                         )
                 }
             }
-            .foregroundColor(isSelected ? .white : .secondary)
+            .foregroundColor(isSelected ? NotchTheme.primary : .secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(

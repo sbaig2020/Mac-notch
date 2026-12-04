@@ -32,7 +32,8 @@ var openNotchSize: CGSize {
     let minWidth = currentRecommendedMinimumNotchWidth()
     let maxWidth = maxAllowedNotchWidth()
     let width = min(max(storedWidth, minWidth), maxWidth)
-    return .init(width: width, height: 200)
+    // Local customisation: 20% narrower, slightly taller than stock (200).
+    return .init(width: (width * 0.8).rounded(), height: 224)
 }
 
 /// Maximum notch width based on the current screen's point width.
@@ -128,7 +129,7 @@ let minimalisticTimerCountdownContentHeight: CGFloat = 82
 let minimalisticTimerCountdownBlockHeight: CGFloat = minimalisticTimerCountdownTopPadding + minimalisticTimerCountdownContentHeight
 let statsSecondRowContentHeight: CGFloat = 120
 let statsGridSpacingHeight: CGFloat = 12
-let notchShadowPaddingStandard: CGFloat = 18
+let notchShadowPaddingStandard: CGFloat = 28
 let notchShadowPaddingMinimalistic: CGFloat = 12
 
 @MainActor

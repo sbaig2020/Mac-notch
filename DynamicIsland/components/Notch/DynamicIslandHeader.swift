@@ -76,11 +76,11 @@ struct DynamicIslandHeader: View {
                             vm.toggleCameraPreview()
                         }) {
                             Capsule()
-                                .fill(.black)
+                                .fill(NotchTheme.background)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "web.camera")
-                                        .foregroundColor(.white)
+                                        .foregroundColor(NotchTheme.primary)
                                         .padding()
                                         .imageScale(.medium)
                                 }
@@ -103,11 +103,11 @@ struct DynamicIslandHeader: View {
                             }
                         }) {
                             Capsule()
-                                .fill(.black)
+                                .fill(NotchTheme.background)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "doc.on.clipboard")
-                                        .foregroundColor(.white)
+                                        .foregroundColor(NotchTheme.primary)
                                         .padding()
                                         .imageScale(.medium)
                                 }
@@ -144,11 +144,11 @@ struct DynamicIslandHeader: View {
                             }
                         }) {
                             Capsule()
-                                .fill(.black)
+                                .fill(NotchTheme.background)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "eyedropper")
-                                        .foregroundColor(.white)
+                                        .foregroundColor(NotchTheme.primary)
                                         .padding()
                                         .imageScale(.medium)
                                 }
@@ -176,11 +176,11 @@ struct DynamicIslandHeader: View {
                             }
                         }) {
                             Capsule()
-                                .fill(.black)
+                                .fill(NotchTheme.background)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "timer")
-                                        .foregroundColor(.white)
+                                        .foregroundColor(NotchTheme.primary)
                                         .padding()
                                         .imageScale(.medium)
                                 }
@@ -204,11 +204,11 @@ struct DynamicIslandHeader: View {
                             SettingsWindowController.shared.showWindow()
                         }) {
                             Capsule()
-                                .fill(.black)
+                                .fill(NotchTheme.background)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "gear")
-                                        .foregroundColor(.white)
+                                        .foregroundColor(NotchTheme.primary)
                                         .padding()
                                         .imageScale(.medium)
                                 }

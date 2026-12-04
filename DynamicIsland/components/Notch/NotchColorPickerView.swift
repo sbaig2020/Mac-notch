@@ -101,7 +101,7 @@ struct NotchColorPickerView: View {
                     Text("Pick Color")
                         .font(.system(size: 12, weight: .medium))
                 }
-                .foregroundColor(.white)
+                .foregroundColor(NotchTheme.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.blue)
@@ -211,7 +211,7 @@ struct ColorCircleView: View {
                 .frame(width: 32, height: 32)
                 .overlay(
                     Circle()
-                        .stroke(Color.white.opacity(0.8), lineWidth: isHovered ? 2 : 1)
+                        .stroke(NotchTheme.primary.opacity(0.8), lineWidth: isHovered ? 2 : 1)
                 )
                 .overlay(
                     Circle()
@@ -238,7 +238,7 @@ struct ColorInfoPopup: View {
                     .frame(width: 24, height: 24)
                     .overlay(
                         Circle()
-                            .stroke(Color.white.opacity(0.8), lineWidth: 1)
+                            .stroke(NotchTheme.primary.opacity(0.8), lineWidth: 1)
                     )
                 
                 VStack(alignment: .leading, spacing: 2) {
@@ -275,7 +275,7 @@ struct ColorInfoPopup: View {
         .frame(width: 220)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.black.opacity(0.9))
+                .fill(NotchTheme.background.opacity(0.9))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
@@ -337,7 +337,7 @@ struct ColorFormatRow: View {
         .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 6)
-                .fill(isHovered ? Color.white.opacity(0.1) : Color.clear)
+                .fill(isHovered ? NotchTheme.primary.opacity(0.1) : Color.clear)
         )
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.2)) {
@@ -353,7 +353,7 @@ struct ColorFormatRow: View {
 #Preview {
     NotchColorPickerView()
         .frame(width: 500, height: 200)
-        .background(Color.black)
+        .background(NotchTheme.background)
         .onAppear {
             // Add some sample colors for preview
             let manager = ColorPickerManager.shared

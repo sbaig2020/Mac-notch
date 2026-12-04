@@ -526,14 +526,14 @@ struct ContentView: View {
             .frame(alignment: .top)
             .padding(.horizontal, notchHorizontalPadding)
             .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
-            .background(.black)
+            .background(vm.notchState == .open ? NotchTheme.background : Color.black)
             .clipShape(resolvedClipShape)
             .compositingGroup()
             .shadow(
                 color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
-                    ? .black.opacity(0.6)
+                    ? .black.opacity(0.3)
                     : .clear,
-                radius: Defaults[.cornerRadiusScaling] ? 10 : 5
+                radius: 6 // must stay well inside the window's shadow padding or it is clipped into a hard edge
             )
             // Extra horizontal inset for Dynamic Island mode so the shadow
             // is not clipped by the outer frame constraint
@@ -1856,7 +1856,7 @@ struct ContentView: View {
             Color.clear
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
-                .onDrop(of: [.data], isTargeted: $vm.dragDetectorTargeting) { _ in true }
+                .onDrop(of: [.fileURL], isTargeted: $vm.dragDetectorTargeting) { _ in true } // only files open the shelf
                 .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
                     if isTargeted, vm.notchState == .closed {
                         coordinator.currentView = .shelf

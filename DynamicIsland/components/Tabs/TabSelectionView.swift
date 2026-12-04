@@ -117,7 +117,7 @@ struct TabSelectionView: View {
         HStack(spacing: 24) {
             ForEach(Array(tabs.enumerated()), id: \.element.id) { idx, tab in
                 let isSelected = isSelected(tab)
-                let activeAccent = tab.accentColor ?? .white
+                let activeAccent = tab.accentColor ?? NotchTheme.primary
 
                 // Render the tab button
                 TabButton(label: tab.label, icon: tab.icon, selected: isSelected) {

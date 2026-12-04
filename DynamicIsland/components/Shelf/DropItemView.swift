@@ -43,7 +43,7 @@ struct DropItemView: View {
                 Text(item.fileName)
                     .multilineTextAlignment(.center)
                     .font(.footnote)
-                    .foregroundStyle(hover ? .white : .gray)
+                    .foregroundStyle(hover ? NotchTheme.primary : .gray)
                     .lineLimit(2)
                     .allowsTightening(true)
             }
@@ -55,8 +55,8 @@ struct DropItemView: View {
             
             if hover {
                 Circle()
-                    .fill(.white)
-                    .overlay(Image(systemName: "xmark").foregroundStyle(.black).font(.system(size: 7)).fontWeight(.semibold))
+                    .fill(NotchTheme.primary)
+                    .overlay(Image(systemName: "xmark").foregroundStyle(NotchTheme.onPrimary).font(.system(size: 7)).fontWeight(.semibold))
                     .frame(width: spacing, height: spacing)
                     .opacity(hover ? 1 : 0) // TODO: Use option key pressed to show delete
                     .scaleEffect(coordinator.optionKeyPressed ? 1 : 0.5)

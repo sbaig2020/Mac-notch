@@ -28,11 +28,11 @@ struct ClipboardHistoryPopover: View {
             // Header
             HStack {
                 Image(systemName: "doc.on.clipboard")
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchTheme.primary)
                     .font(.system(size: 16, weight: .medium))
                 Text("Clipboard History")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchTheme.primary)
                 
                 Spacer()
                 
@@ -61,7 +61,7 @@ struct ClipboardHistoryPopover: View {
         }
         .frame(width: 280)
         .frame(maxHeight: 200)
-        .background(Color.black.opacity(0.95))
+        .background(NotchTheme.background.opacity(0.95))
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
@@ -132,7 +132,7 @@ struct ClipboardItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.preview)
                     .font(.system(size: 11))
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchTheme.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 
@@ -177,7 +177,7 @@ struct ClipboardItemRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(isHovering ? Color.white.opacity(0.1) : Color.clear)
+        .background(isHovering ? NotchTheme.primary.opacity(0.1) : Color.clear)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.2)) {
                 isHovering = hovering
