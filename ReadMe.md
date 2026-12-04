@@ -16,7 +16,7 @@ A customised build of [Atoll](https://github.com/Atoll-Labs/Atoll), the open-sou
 | **Shelf only on file drags** | The drag detector listens for `.fileURL`, so dragging text or images no longer pops the notch onto the Shelf tab. |
 | **AirDrop tile** | Dropping a file on the AirDrop tile opens AirDrop's share picker. Nothing is sent until you pick a recipient. |
 | **Real Light/Dark theme** | The open notch uses dynamic theme colours (`NotchTheme`) instead of colour inversion, so album art and thumbnails keep their real colours. The closed notch stays black to match the hardware notch. |
-| **No hijacked shortcut** | The Color Picker hotkey no longer defaults to Cmd+Shift+P (VS Code's command palette). It's off until you set one in Settings > Shortcuts. |
+| **No hijacked shortcuts** | None of Atoll's global hotkeys have defaults any more (they used Cmd+Shift+P/C/A/H/I/T and Ctrl+`, which clash with VS Code and browsers). Set the ones you want in Settings > Shortcuts. Cmd+F1/F2 backlight keys are unchanged. |
 | **Narrower, taller panel** | Open notch is 20% narrower than stock and 224 pt tall (stock 200). |
 | **Softer base shadow** | The shadow was larger than the window's padding and got clipped into a hard edge. It's now smaller and the padding is bigger. |
 

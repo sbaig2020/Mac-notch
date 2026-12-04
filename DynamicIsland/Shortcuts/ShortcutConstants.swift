@@ -24,14 +24,16 @@ import KeyboardShortcuts
 import SwiftUI
 
 extension KeyboardShortcuts.Name {
-    static let clipboardHistoryPanel = Self("clipboardHistoryPanel", default: .init(.c, modifiers: [.shift, .command]))
+    // Global hotkeys have no default so they never override other apps' shortcuts
+    // (e.g. Cmd+Shift+P/C/T, Ctrl+`). Set them in Settings > Shortcuts.
+    static let clipboardHistoryPanel = Self("clipboardHistoryPanel")
     // No default: Cmd+Shift+P is VS Code's command palette. Set one in Settings > Shortcuts to enable.
     static let colorPickerPanel = Self("colorPickerPanel")
-    static let screenAssistantPanel = Self("screenAssistantPanel", default: .init(.a, modifiers: [.shift, .command]))
+    static let screenAssistantPanel = Self("screenAssistantPanel")
     static let decreaseBacklight = Self("decreaseBacklight", default: .init(.f1, modifiers: [.command]))
     static let increaseBacklight = Self("increaseBacklight", default: .init(.f2, modifiers: [.command]))
-    static let toggleSneakPeek = Self("toggleSneakPeek", default: .init(.h, modifiers: [.command, .shift]))
-    static let toggleNotchOpen = Self("toggleNotchOpen", default: .init(.i, modifiers: [.command, .shift]))
-    static let toggleTerminalTab = Self("toggleTerminalTab", default: .init(.backtick, modifiers: [.control]))
-    static let startDemoTimer = Self("startDemoTimer", default: .init(.t, modifiers: [.command, .shift]))
+    static let toggleSneakPeek = Self("toggleSneakPeek")
+    static let toggleNotchOpen = Self("toggleNotchOpen")
+    static let toggleTerminalTab = Self("toggleTerminalTab")
+    static let startDemoTimer = Self("startDemoTimer")
 }
