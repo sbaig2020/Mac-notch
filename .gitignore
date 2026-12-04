@@ -162,3 +162,7 @@ COMPREHENSIVE_DOCUMENTATION.md
 # Local build output
 build/
 build.log
+
+# Personal Claude Code config
+.claude/
+CLAUDE.md
