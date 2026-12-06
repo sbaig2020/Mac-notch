@@ -10,9 +10,14 @@ if ! xcrun metal --version >/dev/null 2>&1; then
   echo "Downloading Apple's Metal Toolchain (one time only)..."
   xcodebuild -downloadComponent MetalToolchain || { echo "Metal Toolchain download failed. Nothing was changed."; exit 1; }
 fi
+# Sign with a stable "Apple Development" identity when one exists, so macOS keeps Atoll's
+# permissions (Bluetooth, Documents...) across rebuilds. Falls back to ad-hoc signing.
+SIGN=$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -1)
+SIGN=${SIGN:--}
+echo "Signing identity: $SIGN"
 echo "Building (this can take several minutes)..."
 if ! xcodebuild -project DynamicIsland.xcodeproj -scheme DynamicIsland -configuration Release \
-  -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
+  -derivedDataPath build CODE_SIGN_IDENTITY="$SIGN" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
   PROVISIONING_PROFILE_SPECIFIER="" build > build.log 2>&1; then
   echo "Build failed. Nothing was changed. Errors:"; grep -E "error:" build.log | head -20; tail -5 build.log; exit 1
 fi

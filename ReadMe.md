@@ -45,12 +45,12 @@ The script:
 
 1. Builds a Release app into `build/` (errors go to `build.log`).
 2. Quits Atoll and moves the installed `/Applications/Atoll.app` to a timestamped backup in the parent folder.
-3. Installs the new build and applies settings with `defaults write` (bundle id `com.Ebullioscopic.Atoll`): battery indicator, calendar and mic detection off; clipboard manager on with 50 items; AirDrop as quick-share provider; Sparkle auto-update off.
+3. Installs the new build and, on the first install only, seeds settings with `defaults write` (bundle id `com.Ebullioscopic.Atoll`): battery indicator, calendar and mic detection off; clipboard manager on with 50 items; AirDrop as quick-share provider; Sparkle auto-update off.
 4. Launches Atoll.
 
 Things to expect:
 
-- The app is **ad-hoc signed**, so macOS asks for Bluetooth, Downloads and similar permissions again after every rebuild.
+- The script signs with your first "Apple Development" identity if you have one, so macOS keeps Atoll's permissions across rebuilds. Without one it falls back to ad-hoc signing, and macOS asks for Bluetooth, Documents and similar permissions again after every rebuild.
 - Each run leaves a backup. Delete old ones yourself when you're done with them.
 - Edit the `defaults write` lines in the script if you want a different setup (for example, `showCalendar` back on).
 
