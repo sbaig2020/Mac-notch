@@ -528,13 +528,18 @@ struct ContentView: View {
             .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
             .background(vm.notchState == .open ? NotchTheme.background : Color.black)
             .clipShape(resolvedClipShape)
-            .compositingGroup()
-            .shadow(
-                color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
-                    ? .black.opacity(0.3)
-                    : .clear,
-                radius: 6 // must stay well inside the window's shadow padding or it is clipped into a hard edge
-            )
+            // Shadow lives on its own layer behind the content. When it was a modifier on a compositing
+            // group, every content redraw (e.g. the 2 s stats update) re-rendered the shadow and it flickered.
+            .background {
+                resolvedClipShape
+                    .fill(vm.notchState == .open ? NotchTheme.background : Color.black)
+                    .shadow(
+                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
+                            ? .black.opacity(0.3)
+                            : .clear,
+                        radius: 6 // must stay well inside the window's shadow padding or it is clipped into a hard edge
+                    )
+            }
             // Extra horizontal inset for Dynamic Island mode so the shadow
             // is not clipped by the outer frame constraint
             .padding(.horizontal, isIslandMode ? dynamicIslandShadowInset : 0)
