@@ -1856,7 +1856,7 @@ struct ContentView: View {
             Color.clear
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
-                .onDrop(of: [.fileURL], isTargeted: $vm.dragDetectorTargeting) { _ in true } // only files open the shelf
+                .onDrop(of: Defaults[.shelfOnlyForFileDrags] ? [.fileURL] : [.data], isTargeted: $vm.dragDetectorTargeting) { _ in true }
                 .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
                     if isTargeted, vm.notchState == .closed {
                         coordinator.currentView = .shelf

@@ -3875,6 +3875,11 @@ struct Shelf: View {
                 }
                 .settingsHighlight(id: highlightID("Expanded drag detection area"))
 
+                Defaults.Toggle(key: .shelfOnlyForFileDrags) {
+                    Text("Open shelf only for file drags")
+                }
+                .settingsHighlight(id: highlightID("Open shelf only for file drags"))
+
                 Defaults.Toggle(key: .copyOnDrag) {
                     Text("Copy items on drag")
                 }
@@ -4218,6 +4223,7 @@ struct Appearance: View {
     @Default(.customAppIcons) private var customAppIcons
     @Default(.selectedAppIconID) private var selectedAppIconID
     @Default(.openNotchWidth) var openNotchWidth
+    @Default(.openNotchHeight) var openNotchHeight
     @Default(.closedNotchWidth) var closedNotchWidth
     @Default(.customizePhysicalNotchWidth) var customizePhysicalNotchWidth
     @Default(.enableMinimalisticUI) var enableMinimalisticUI
@@ -4304,6 +4310,10 @@ struct Appearance: View {
                     Text("Enable window shadow")
                 }
                 .settingsHighlight(id: highlightID("Enable window shadow"))
+                Defaults.Toggle(key: .followSystemTheme) {
+                    Text("Follow system Light/Dark mode")
+                }
+                .settingsHighlight(id: highlightID("Follow system Light/Dark mode"))
                 Defaults.Toggle(key: .cornerRadiusScaling) {
                     Text("Corner radius scaling")
                 }
@@ -4940,6 +4950,17 @@ struct Appearance: View {
                     .disabled(abs(openNotchWidth - recommendedMin) < 0.5)
                     .buttonStyle(.bordered)
                 }
+
+                Slider(value: Binding(get: { Double(openNotchHeight) }, set: { openNotchHeight = CGFloat($0) }), in: 180...320, step: 4) {
+                    HStack {
+                        Text("Expanded notch height")
+                        Spacer()
+                        Text("\(Int(openNotchHeight)) px")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(enableMinimalisticUI)
+                .settingsHighlight(id: highlightID("Expanded notch height"))
 
                 let description = enableMinimalisticUI
                 ? String(localized: "Expanded width adjustments apply only to the standard notch layout. Disable Minimalistic UI to edit this value.")
@@ -7449,6 +7470,16 @@ struct ClipboardSettings: View {
                         Text("Show Clipboard Icon")
                     }
                     .settingsHighlight(id: highlightID("Show Clipboard Icon"))
+
+                    Defaults.Toggle(key: .homeClipboard) {
+                        Text("Show clipboard on Home (when calendar is off)")
+                    }
+                    .settingsHighlight(id: highlightID("Show clipboard on Home"))
+
+                    Defaults.Toggle(key: .homeSystemStats) {
+                        Text("Show CPU / RAM / GPU / SSD on Home")
+                    }
+                    .settingsHighlight(id: highlightID("Show CPU / RAM / GPU / SSD on Home"))
 
                     HStack {
                         Text("Display Mode")

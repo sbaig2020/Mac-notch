@@ -32,8 +32,7 @@ var openNotchSize: CGSize {
     let minWidth = currentRecommendedMinimumNotchWidth()
     let maxWidth = maxAllowedNotchWidth()
     let width = min(max(storedWidth, minWidth), maxWidth)
-    // Local customisation: 20% narrower, slightly taller than stock (200).
-    return .init(width: (width * 0.8).rounded(), height: 224)
+    return .init(width: width, height: Defaults[.openNotchHeight])
 }
 
 /// Maximum notch width based on the current screen's point width.
@@ -98,9 +97,10 @@ func enabledStandardTabCount() -> Int {
 
 /// Returns the recommended minimum notch width for the given tab count.
 func recommendedMinimumNotchWidth(forTabCount count: Int) -> CGFloat {
-    if count >= 6 { return 770 }
-    if count >= 5 { return 690 }
-    return 640
+    // 20% below stock (770 / 690 / 640).
+    if count >= 6 { return 616 }
+    if count >= 5 { return 552 }
+    return 512
 }
 
 /// Returns the recommended minimum notch width for the current tab configuration.

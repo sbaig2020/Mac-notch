@@ -1,4 +1,5 @@
 import AppKit
+import Defaults
 import SwiftUI
 
 /// Open-notch colours that follow the system appearance. Resolved by AppKit at draw
@@ -6,7 +7,8 @@ import SwiftUI
 enum NotchTheme {
     private static func dynamic(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .aqua ? light : dark
+            let isLight = appearance.bestMatch(from: [.darkAqua, .aqua]) == .aqua
+            return (isLight && Defaults[.followSystemTheme]) ? light : dark
         })
     }
 

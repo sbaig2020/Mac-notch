@@ -739,7 +739,7 @@ struct NotchHomeView: View {
                         vm.isHoveringCalendar = isHovering
                     }
                     .environmentObject(vm)
-                } else if Defaults[.enableClipboardManager] {
+                } else if Defaults[.enableClipboardManager] && Defaults[.homeClipboard] {
                     // Calendar is off: show recent clipboard items in its place.
                     HomeClipboardView()
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -797,7 +797,7 @@ private struct HomeClipboardView: View {
             searchBar
             list
                 .frame(maxHeight: .infinity)
-            HomeSystemStatsView()
+            if Defaults[.homeSystemStats] { HomeSystemStatsView() }
         }
         .frame(maxHeight: .infinity)
         .onAppear {

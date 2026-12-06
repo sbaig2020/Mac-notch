@@ -28,18 +28,22 @@ if [ -d /Applications/Atoll.app ]; then
 fi
 ditto "$APP" /Applications/Atoll.app || { echo "Install failed. Your old app is in the project folder."; exit 1; }
 
-for key in showBatteryIndicator openShelfByDefault openLastTabByDefault showCalendar enableMicrophoneDetection enableMinimalisticUI SUEnableAutomaticChecks SUAutomaticallyUpdate; do
-  defaults write "$ID" "$key" -bool false
-done
-for key in enableClipboardManager dynamicShelf expandedDragDetection; do
-  defaults write "$ID" "$key" -bool true
-done
-defaults write "$ID" quickShareProvider -string "AirDrop"
-defaults write "$ID" clipboardHistorySize -int 50
-# Color picker hotkey off by default (Cmd+Shift+P clashes with VS Code); set one in Settings > Shortcuts.
-for k in colorPickerPanel clipboardHistoryPanel screenAssistantPanel toggleSneakPeek toggleNotchOpen toggleTerminalTab startDemoTimer; do
-  defaults delete "$ID" "KeyboardShortcuts_$k" 2>/dev/null
-done
+# First install only: seed my preferred defaults. After that, everything is changed in the app's Settings.
+if ! defaults read "$ID" customDefaultsApplied >/dev/null 2>&1; then
+  for key in showBatteryIndicator openShelfByDefault openLastTabByDefault showCalendar enableMicrophoneDetection enableMinimalisticUI SUEnableAutomaticChecks SUAutomaticallyUpdate; do
+    defaults write "$ID" "$key" -bool false
+  done
+  for key in enableClipboardManager dynamicShelf expandedDragDetection; do
+    defaults write "$ID" "$key" -bool true
+  done
+  defaults write "$ID" quickShareProvider -string "AirDrop"
+  defaults write "$ID" clipboardHistorySize -int 50
+  # Color picker hotkey off by default (Cmd+Shift+P clashes with VS Code); set one in Settings > Shortcuts.
+  for k in colorPickerPanel clipboardHistoryPanel screenAssistantPanel toggleSneakPeek toggleNotchOpen toggleTerminalTab startDemoTimer; do
+    defaults delete "$ID" "KeyboardShortcuts_$k" 2>/dev/null
+  done
+  defaults write "$ID" customDefaultsApplied -bool true
+fi
 
 open /Applications/Atoll.app
 echo "Done. Atoll is installed and running."
