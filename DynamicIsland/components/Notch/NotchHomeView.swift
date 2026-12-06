@@ -908,7 +908,11 @@ private struct HomeSystemStatsView: View {
             _ = sampler.read() // baseline for the CPU delta
             try? await Task.sleep(nanoseconds: 500_000_000)
             while !Task.isCancelled {
-                sample = sampler.read()
+                let next = sampler.read().smoothed(from: sample)
+                // Only touch state when a displayed value changed, so the notch isn't redrawn for nothing.
+                if next.rounded != sample.rounded {
+                    withAnimation(.easeOut(duration: 0.5)) { sample = next }
+                }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
@@ -945,6 +949,18 @@ private struct HomeSystemSample {
     var ram: Double?
     var gpu: Double?
     var ssd: Double?
+
+    var rounded: [Int?] { [cpu, ram, gpu, ssd].map { $0.map { Int($0.rounded()) } } }
+
+    /// Blends with the previous reading so bars glide instead of jumping every 2 s.
+    func smoothed(from old: HomeSystemSample) -> HomeSystemSample {
+        func mix(_ new: Double?, _ prev: Double?) -> Double? {
+            guard let new else { return prev }
+            guard let prev else { return new }
+            return prev * 0.5 + new * 0.5
+        }
+        return HomeSystemSample(cpu: mix(cpu, old.cpu), ram: mix(ram, old.ram), gpu: mix(gpu, old.gpu), ssd: mix(ssd, old.ssd))
+    }
 }
 
 private struct HomeSystemSampler {
