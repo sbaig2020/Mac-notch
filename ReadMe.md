@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/mac-notch-icon.svg" alt="Mac-notch icon" width="120"></p>
+
 # Mac-notch
 
 A customised build of [Atoll](https://github.com/Atoll-Labs/Atoll), the open-source macOS notch / Dynamic Island app. It keeps Atoll's features and reshapes the **Home tab** into something closer to a quick-access panel: your recent clipboard, live system stats, and a theme that follows macOS Light/Dark.
