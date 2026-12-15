@@ -904,17 +904,24 @@ private struct HomeSystemStatsView: View {
             stat("SSD", sample.ssd)
         }
         .task {
-            var sampler = HomeSystemSampler()
-            _ = sampler.read() // baseline for the CPU delta
-            try? await Task.sleep(nanoseconds: 500_000_000)
-            while !Task.isCancelled {
-                let next = sampler.read().smoothed(from: sample)
-                // Only touch state when a displayed value changed, so the notch isn't redrawn for nothing.
-                if next.rounded != sample.rounded {
-                    withAnimation(.easeOut(duration: 0.5)) { sample = next }
+            // Sample off the main thread: the volume-capacity call alone took ~15 ms and made the notch hitch every 2 s.
+            let reader = Task.detached(priority: .utility) {
+                var sampler = HomeSystemSampler()
+                _ = sampler.read() // baseline for the CPU delta
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                while !Task.isCancelled {
+                    let raw = sampler.read()
+                    await MainActor.run {
+                        let next = raw.smoothed(from: sample)
+                        // Only touch state when a displayed value changed, so the notch isn't redrawn for nothing.
+                        if next.rounded != sample.rounded {
+                            withAnimation(.easeOut(duration: 0.5)) { sample = next }
+                        }
+                    }
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
+            await withTaskCancellationHandler { await reader.value } onCancel: { reader.cancel() }
         }
     }
 
@@ -1027,7 +1034,17 @@ private struct HomeSystemSampler {
         return highest
     }
 
-    private func ssd() -> Double? {
+    private var ssdCache: (value: Double?, at: Date)?
+
+    private mutating func ssd() -> Double? {
+        // Disk usage barely moves, and the lookup is slow, so refresh once a minute.
+        if let c = ssdCache, Date().timeIntervalSince(c.at) < 60 { return c.value }
+        let value = readSSD()
+        ssdCache = (value, Date())
+        return value
+    }
+
+    private func readSSD() -> Double? {
         let url = URL(fileURLWithPath: NSHomeDirectory())
         guard let values = try? url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]),
               let total = values.volumeTotalCapacity, total > 0,
