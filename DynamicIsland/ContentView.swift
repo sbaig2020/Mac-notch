@@ -2102,8 +2102,10 @@ struct ContentView: View {
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
+                    // SwiftUI can report a spurious hover exit while the closed notch animates and never
+                    // re-enter for a stationary pointer, so also trust the real pointer position.
                     guard self.vm.notchState == .closed,
-                          self.isHovering,
+                          self.isHovering || self.vm.isMouseHovering(),
                           !self.isSneakPeekVisibleOnCurrentScreen,
                           !self.coordinator.isHoverOpenSuppressed else { return }
 
@@ -2121,6 +2123,11 @@ struct ContentView: View {
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
+                    // Spurious exit: the pointer is still over the closed notch, so keep hovering and let it open.
+                    if self.vm.notchState == .closed && self.vm.isMouseHovering() {
+                        self.handleHover(true)
+                        return
+                    }
                     withAnimation(.bouncy.speed(1.2)) {
                         self.isHovering = false
                     }

@@ -43,6 +43,7 @@ if ! defaults read "$ID" customDefaultsApplied >/dev/null 2>&1; then
   done
   defaults write "$ID" quickShareProvider -string "AirDrop"
   defaults write "$ID" clipboardHistorySize -int 50
+  defaults write "$ID" enableLLMUsageFeature -bool false
   # Color picker hotkey off by default (Cmd+Shift+P clashes with VS Code); set one in Settings > Shortcuts.
   for k in colorPickerPanel clipboardHistoryPanel screenAssistantPanel toggleSneakPeek toggleNotchOpen toggleTerminalTab startDemoTimer; do
     defaults delete "$ID" "KeyboardShortcuts_$k" 2>/dev/null
