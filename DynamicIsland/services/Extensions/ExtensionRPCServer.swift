@@ -46,6 +46,8 @@ final class ExtensionRPCServer {
         }
 
         let params = NWParameters(tls: nil)
+        // Loopback only: without this the listener accepts connections from the whole network.
+        params.requiredInterfaceType = .loopback
         let wsOptions = NWProtocolWebSocket.Options()
         wsOptions.autoReplyPing = true
         params.defaultProtocolStack.applicationProtocols.insert(wsOptions, at: 0)
