@@ -217,9 +217,12 @@ class ClipboardManager: ObservableObject {
         guard !isMonitoring else { return }
         
         isMonitoring = true
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             self?.checkClipboard()
         }
+        // .common so polling keeps running while the UI is being scrolled or dragged.
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
     
     func stopMonitoring() {
@@ -345,12 +348,15 @@ class ClipboardManager: ObservableObject {
         guard currentChangeCount != lastChangeCount else { return }
         lastChangeCount = currentChangeCount
         
+        // Password managers mark secrets as concealed/transient; never store those.
+        let skipTypes = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType"]
+        if let types = NSPasteboard.general.types, types.contains(where: { skipTypes.contains($0.rawValue) }) { return }
+
         guard let clipboardItem = getCurrentClipboardItem() else { return }
-        
-        // Don't add duplicate items
-        if !clipboardHistory.contains(where: { isSameContent($0, clipboardItem) }) {
-            addToHistory(clipboardItem)
-        }
+
+        // addToHistory removes any older copy and re-inserts this one at the top, so copying
+        // something that is already in the history moves it to the top instead of being ignored.
+        addToHistory(clipboardItem)
     }
     
     private func getCurrentClipboardItem() -> ClipboardItem? {
